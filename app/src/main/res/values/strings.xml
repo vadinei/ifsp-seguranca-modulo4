@@ -1,11 +1,13 @@
 <resources>
     <string name="app_name">IFSPSegurancaModulo4</string>
+    <string name="app_title">IFSP - Segurança - Módulo 4</string>
     <string name="digite_seu_nome">Digite seu Nome</string>
     <string name="digite_seu_ra">Digite seu RA</string>
     <string name="gravar_nome_ra">Gravar Nome e RA</string>
     <string name="recuperar_nome_ra">Recuperar Nome e RA</string>
-    <string name="digite_url_host_ssl_pinning"><![CDATA[Digite a URL do Host > SSL Pinning]]></string>
-    <string name="testar_host_ssl_pinning"><![CDATA[Testar Host > SSL Pinning]]></string>
-    <string name="desenvolvido_por">Desenvolvido por José Vádinei Soares</string>
-    <string name="app_title">IFSP - Segurança - Módulo 4</string>
+    <string name="digite_url_host_ssl_pinning"><![CDATA[Digite a URL do Host]]></string>
+    <string name="testar_host_ssl_pinning"><![CDATA[Recuperar PIN Host > SSL Pinning]]></string>
+    <string name="digite_pin_certificado">Digite o PIN do Certificado</string>
+    <string name="testar_pin_ssl_pinning"><![CDATA[Testar PIN Host > SSLPinning]]></string>
+    <string name="desenvolvido_por">Desenvolvido por José Vádinei Soares (CV3099075)</string>
 </resources>
