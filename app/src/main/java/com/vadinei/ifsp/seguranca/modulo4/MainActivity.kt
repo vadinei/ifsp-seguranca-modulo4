@@ -13,15 +13,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.CertificatePinner
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.Executors
 import javax.net.ssl.SSLPeerUnverifiedException
 
+private const val EMPTY_STRING = ""
+private const val EMPTY_TITLE = "Sem título"
 private const val FILE_NAME = "secure_prefs"
-private const val STRING_EMPTY = ""
+private const val HTTPS_PREFIX = "https://"
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
 
@@ -35,41 +40,42 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             insets
         }
 
-        val btGravar = findViewById<Button?>(R.id.btGravar)
-        val btRecuperar = findViewById<Button?>(R.id.btRecuperar)
-        val btRequisitarSSLPinning = findViewById<Button?>(R.id.btRecuperarPinSSLPinning)
-        val btTestarPinSSLPinning = findViewById<Button?>(R.id.btTestarPinSSLPinning)
+        val btGravar = findViewById<Button>(R.id.btGravar)
+        val btRecuperar = findViewById<Button>(R.id.btRecuperar)
+        val btRequisitarSSLPinning = findViewById<Button>(R.id.btRecuperarPinSSLPinning)
+        val btTestarPinSSLPinning = findViewById<Button>(R.id.btTestarPinSSLPinning)
         btGravar.setOnClickListener(this)
         btRecuperar.setOnClickListener(this)
         btRequisitarSSLPinning.setOnClickListener(this)
         btTestarPinSSLPinning.setOnClickListener(this)
-        val etNome = findViewById<EditText?>(R.id.etNome)
+        val etNome = findViewById<EditText>(R.id.etNome)
         etNome.requestFocus()
     }
 
     override fun onClick(v: View) {
-        if (v.getId() == R.id.btGravar) {
+        if (v.id == R.id.btGravar) {
             prepararGravacao()
-        } else if (v.getId() == R.id.btRecuperar) {
+        } else if (v.id == R.id.btRecuperar) {
             recuperarGravacao()
-        } else if (v.getId() in listOf(R.id.btRecuperarPinSSLPinning, R.id.btTestarPinSSLPinning)) {
-            val etHost = findViewById<EditText?>(R.id.etHost)
+        } else if (v.id in listOf(R.id.btRecuperarPinSSLPinning, R.id.btTestarPinSSLPinning)) {
+            val etHost = findViewById<EditText>(R.id.etHost)
             val host = etHost.getText().toString()
+            val hostWithHttps = if (!host.contains(HTTPS_PREFIX, true)) "$HTTPS_PREFIX$host" else host
             if (host.trim().isEmpty()) {
                 Toast.makeText(this@MainActivity, "Informe a URL do Host", Toast.LENGTH_LONG)
                     .show()
                 etHost.requestFocus()
-            } else if (v.getId() == R.id.btRecuperarPinSSLPinning) {
-                recuperarPinSSLPinning(host)
-            } else if (v.getId() == R.id.btTestarPinSSLPinning) {
-                testarPinSSLPinning(host)
+            } else if (v.id == R.id.btRecuperarPinSSLPinning) {
+                recuperarPinSSLPinning(hostWithHttps)
+            } else if (v.id == R.id.btTestarPinSSLPinning) {
+                testarPinSSLPinning(hostWithHttps)
             }
         }
     }
 
     private fun prepararGravacao() {
-        val etNome = findViewById<EditText?>(R.id.etNome)
-        val etRA = findViewById<EditText?>(R.id.etRA)
+        val etNome = findViewById<EditText>(R.id.etNome)
+        val etRA = findViewById<EditText>(R.id.etRA)
         val nome = etNome.getText().toString()
         val ra = etRA.getText().toString()
         if (nome.trim().isEmpty()) {
@@ -117,12 +123,12 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             ) as EncryptedSharedPreferences
-            val nome: String? = esp.getString("nome", STRING_EMPTY)
-            val ra: String? = esp.getString("ra", STRING_EMPTY)
-            val tvNome = findViewById<TextView?>(R.id.tvNome)
-            val tvRA = findViewById<TextView?>(R.id.tvRA)
-            tvNome.setText(nome)
-            tvRA.setText(ra)
+            val nome: String? = esp.getString("nome", EMPTY_STRING)
+            val ra: String? = esp.getString("ra", EMPTY_STRING)
+            val tvNome = findViewById<TextView>(R.id.tvNome)
+            val tvRA = findViewById<TextView>(R.id.tvRA)
+            tvNome.text = nome
+            tvRA.text = ra
         } catch (e: Exception) {
             Toast.makeText(this, "Ocorreu um erro ao tentar recuperar as informações!", Toast.LENGTH_LONG).show()
             e.printStackTrace()
@@ -163,19 +169,19 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
                     handshake.peerCertificates.forEachIndexed { index, certificate ->
                         val pin = CertificatePinner.pin(certificate)
-                        Log.d("SSL_PIN", "Cert[$index] = $pin")
+                        Log.d("SSL_PIN_SEARCH", "Cert[$index] = $pin")
                     }
 
                     runOnUiThread {
                         Toast.makeText(
                             this,
-                            "Pins enviados ao Logcat",
+                            "Pins enviados ao log da aplicação",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             } catch (e: SSLPeerUnverifiedException) {
-                Log.e("SSL_PIN", "Falha de pinning: ${e.message}", e)
+                Log.e("SSL_PIN_SEARCH", "Falha de pinning: ${e.message}", e)
                 runOnUiThread {
                     Toast.makeText(
                         this,
@@ -184,7 +190,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                     ).show()
                 }
             } catch (e: IOException) {
-                Log.e("SSL_PIN", "Erro de rede: ${e.message}", e)
+                Log.e("SSL_PIN_SEARCH", "Erro de rede: ${e.message}", e)
                 runOnUiThread {
                     Toast.makeText(
                         this,
@@ -197,56 +203,60 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun testarPinSSLPinning(host: String) {
-        val etPin = findViewById<EditText?>(R.id.etPin)
+        val etPin = findViewById<EditText>(R.id.etPin)
         val pin = etPin.getText().toString()
         if (pin.trim().isEmpty()) {
             Toast.makeText(this@MainActivity, "Informe o PIN do Certificado", Toast.LENGTH_LONG)
                 .show()
             etPin.requestFocus()
+        } else {
+            val hostWithoutHttps = host.replace(HTTPS_PREFIX, EMPTY_STRING)
+            val certificatePinner = CertificatePinner.Builder()
+                .add(
+                    hostWithoutHttps,
+                    pin
+                )
+                .build()
+
+            val client = OkHttpClient.Builder()
+                .certificatePinner(certificatePinner)
+                .build()
+
+            val request = Request.Builder()
+                .url(host)
+                .build()
+
+            client.newCall(request).enqueue(object : Callback {
+
+                override fun onFailure(call: Call, e: IOException) {
+                    Log.e("SSL_PIN_TEST", "Erro: ${e.message}", e)
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "O Teste de SSL Pinning falhou ao Host: $host",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    val html = response.body?.string()
+
+                    val title = Regex("<title>(.*?)</title>", RegexOption.IGNORE_CASE)
+                        .find(html ?: EMPTY_STRING)
+                        ?.groups?.get(1)?.value ?: EMPTY_TITLE
+
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Teste de SSL Pinning realizado com sucesso! <Título: $title>",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    response.close()
+                }
+            })
         }
-
-        /*
-        val certificatePinner = CertificatePinner.Builder()
-            .add(
-                host,
-                //"sha256/4ZQYJw0l6Z+o5u6kHqYh0+Xq7oR7vZ8y9lYw5z3bM0E="
-                "sha256/4d148e322c340c264570a8e1715951a1477998f2a0dca6665ed46aebdba422f7
-            )
-            .build()
-
-        val client = OkHttpClient.Builder()
-            .certificatePinner(certificatePinner)
-            .build()
-
-        val request = Request.Builder()
-            .url("https://$host")
-            .build()
-
-        client.newCall(request).enqueue(object : Callback {
-
-            override fun onFailure(call: Call, e: IOException) {
-                runOnUiThread {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Erro: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                runOnUiThread {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Sucesso: ${response.code}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                response.close()
-            }
-        })
-    }
-    */
     }
 
 }
