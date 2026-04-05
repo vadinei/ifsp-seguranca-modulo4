@@ -30,7 +30,7 @@
             android:id="@+id/etNome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20sp"
+            android:layout_marginTop="15sp"
             android:ems="10"
             android:hint="@string/digite_seu_nome"
             android:inputType="text"
@@ -58,7 +58,7 @@
             android:id="@+id/tvNome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20sp"
+            android:layout_marginTop="15sp"
             android:textAlignment="center"
             android:textSize="16sp" />
 
@@ -80,7 +80,7 @@
             android:id="@+id/etHost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20sp"
+            android:layout_marginTop="15sp"
             android:ems="10"
             android:hint="@string/digite_url_host_ssl_pinning"
             android:inputType="text"
@@ -98,7 +98,7 @@
             android:id="@+id/etPin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20sp"
+            android:layout_marginTop="15sp"
             android:ems="10"
             android:hint="@string/digite_pin_certificado"
             android:inputType="text"
@@ -112,11 +112,18 @@
             android:text="@string/testar_pin_ssl_pinning"
             android:textSize="16sp" />
 
+        <Button
+            android:id="@+id/btTestarCertificadoSSLPinning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/testar_certificado_ssl_pinning"
+            android:textSize="16sp" />
+
         <TextView
             android:id="@+id/textView3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30sp"
+            android:layout_marginTop="20sp"
             android:text="@string/desenvolvido_por"
             android:textAlignment="center"
             android:textSize="13sp"

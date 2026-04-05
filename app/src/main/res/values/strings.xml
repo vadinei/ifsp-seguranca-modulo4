@@ -9,5 +9,6 @@
     <string name="testar_host_ssl_pinning"><![CDATA[Recuperar PIN Host > SSL Pinning]]></string>
     <string name="digite_pin_certificado">Digite o PIN do Certificado</string>
     <string name="testar_pin_ssl_pinning"><![CDATA[Testar PIN Host > SSLPinning]]></string>
+    <string name="testar_certificado_ssl_pinning"><![CDATA[Certificado Google > SSL Pinning]]></string>
     <string name="desenvolvido_por">Desenvolvido por José Vádinei Soares (CV3099075)</string>
 </resources>

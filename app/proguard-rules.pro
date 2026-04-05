@@ -19,4 +19,41 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
--keep class * { *; }
+#############################################
+# ANDROIDX SECURITY (EncryptedSharedPreferences)
+#############################################
+-keep class androidx.security.crypto.** { *; }
+-dontwarn androidx.security.crypto.**
+
+#############################################
+# OKHTTP (SSL PINNING)
+#############################################
+-keep class okhttp3.** { *; }
+-dontwarn okhttp3.**
+
+# Mantém nomes de métodos usados internamente
+-keepattributes Signature
+-keepattributes *Annotation*
+
+#############################################
+# CRYPTO (Javax)
+#############################################
+-keep class javax.crypto.** { *; }
+-dontwarn javax.crypto.**
+
+#############################################
+# KOTLIN (evita problemas com metadata)
+#############################################
+-keep class kotlin.Metadata { *; }
+-dontwarn kotlin.**
+
+#############################################
+# ANDROID (boas práticas)
+#############################################
+-dontwarn org.conscrypt.**
+
+#############################################
+# SEM PROTEÇÃO
+#############################################
+# Não realiza a proteção:
+# -keep class * { *; }
