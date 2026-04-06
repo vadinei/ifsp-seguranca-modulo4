@@ -23,7 +23,6 @@ import java.io.IOException
 import java.net.URL
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
-import java.security.cert.X509Certificate
 import java.util.concurrent.Executors
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLPeerUnverifiedException
@@ -39,6 +38,22 @@ private const val SHA_256 = "SHA-256"
 private const val X_509 = "X.509"
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
+
+    private val masterKey by lazy {
+        MasterKey.Builder(this)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+    }
+
+    private val sharedPreferences by lazy {
+        EncryptedSharedPreferences.create(
+            this,
+            FILE_NAME,
+            masterKey,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        ) as EncryptedSharedPreferences
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,17 +122,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun gravar(nome: String, ra: String) {
         try {
-            val masterKey = MasterKey.Builder(this)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            val esp = EncryptedSharedPreferences.create(
-                this,
-                FILE_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            ) as EncryptedSharedPreferences
-            esp.edit().putString("nome", nome).putString("ra", ra).apply()
+            sharedPreferences.edit().putString("nome", nome).putString("ra", ra).apply()
             Toast.makeText(this, "Informações gravadas com segurança e sucesso!", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Ocorreu um erro ao tentar gravas as informações!", Toast.LENGTH_LONG).show()
@@ -127,18 +132,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun recuperarGravacao() {
         try {
-            val masterKey = MasterKey.Builder(this)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-            val esp = EncryptedSharedPreferences.create(
-                this,
-                FILE_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            ) as EncryptedSharedPreferences
-            val nome: String? = esp.getString("nome", EMPTY_STRING)
-            val ra: String? = esp.getString("ra", EMPTY_STRING)
+            val nome: String? = sharedPreferences.getString("nome", EMPTY_STRING)
+            val ra: String? = sharedPreferences.getString("ra", EMPTY_STRING)
             val tvNome = findViewById<TextView>(R.id.tvNome)
             val tvRA = findViewById<TextView>(R.id.tvRA)
             tvNome.text = nome
